@@ -1,0 +1,199 @@
+---
+title: "Femmes et commerce international"
+subtitle: "L'ouverture commerciale favorise-t-elle la participation des femmes au marché du travail ?"
+author: "Katherine Brien"
+date: "27 novembre 2026"
+output: html_document
+---
+```{css, echo=FALSE}
+.main-container {
+  max-width: 800px;
+  margin: auto;
+}
+h1, h2, h3 {
+  text-align: center;
+}
+p, li, blockquote {
+  text-align: justify;
+}
+img {
+  display: block;
+  margin: auto;
+}
+#header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding-bottom: 25px;
+  border-bottom: 2px solid #ddd;
+}
+h1.title {
+  font-size: 38px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 10px;
+}
+h4.subtitle {
+  font-size: 20px;
+  font-weight: 400;
+  font-style: italic;
+  color: #555;
+  line-height: 1.4;
+}
+h4.author {
+  font-size: 17px;
+  margin-top: 25px;
+  color: #333;
+  text-align: left;
+}
+h4.date {
+  font-size: 14px;
+  color: #888;
+  margin-top: 5px;
+  text-align: left;
+}
+.figcaption {
+  text-align: center;
+  font-style: italic;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 20px;
+}
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+![Cycle de recherche hypothético-déductif et outils numériques](../images/cycle_recherche_outils_2026.png){width=45%}
+
+Ce projet suit les étapes du cycle de recherche hypothético-déductif : formuler une question et une hypothèse à partir de la littérature, collecter des données, les analyser, puis discuter des résultats et des outils utilisés à chaque étape.
+
+## 1. Question de recherche et hypothèse
+
+### Question de recherche
+
+Les pays plus ouverts au commerce international ont-ils un taux de participation des femmes au marché du travail plus élevé ?
+
+### Brève revue de la littérature
+
+Le lien entre commerce international et emploi des femmes fait l'objet d'un débat. Le rapport conjoint de la Banque mondiale et de l'Organisation mondiale du commerce (2020) conclut plutôt à un effet favorable : les pays plus ouverts au commerce, mesuré par le ratio commerce/PIB, affichent de plus hauts niveaux d'égalité entre les genres, et les entreprises intégrées aux chaînes de valeur mondiales emploient une plus grande part de femmes (33 %) que les autres (24 %).
+
+Certaines études de cas nationales vont dans le même sens. À partir des recensements pakistanais depuis 1951, Hyder et Behrman (2012) observent que l'ouverture commerciale réduit l'écart entre les taux d'activité des hommes et des femmes, surtout dans l'agriculture et les activités primaires. En Malaisie, Akhtar et ses collègues (2023) montrent que l'ouverture commerciale, la participation des femmes au travail et la croissance économique sont liées sur une période de 40 ans.
+
+D'autres travaux nuancent ce portrait. En étudiant des pays asiatiques, Li, Su, Tao et Hao (2019) trouvent une relation non linéaire : la participation des femmes augmente avec l'ouverture commerciale jusqu'à un certain seuil, puis diminue au-delà. Selon eux, les exportations et les importations n'ont pas le même effet, la dépendance aux importations nuisant à la participation des femmes.
+
+### Hypothèse
+
+Puisque la majorité des travaux recensés rapportent un effet favorable, au moins jusqu'à un certain niveau d'ouverture, l'hypothèse suivante est formulée :
+
+> **H1 :** Plus un pays est ouvert au commerce international (commerce en % du PIB), plus son taux de participation des femmes au marché du travail est élevé.
+
+Compte tenu des résultats de Li et al. (2019), on peut toutefois s'attendre à ce que cette relation soit modeste lorsqu'on compare un grand nombre de pays très différents.
+
+### Outils utilisés pour cette étape
+
+**Google Scholar** a servi à repérer les articles scientifiques. J'ai utilisé les mots-clés « trade openness female labor force participation » et « gender and international trade », puis j'ai consulté les résumés pour ne retenir que les études empiriques portant directement sur le lien entre commerce et emploi des femmes. La fonction « Cité par » m'a permis de trouver des études plus récentes qui citent les premiers articles repérés.
+
+**Zotero** a servi à enregistrer les références avec le connecteur de navigateur, à les classer dans une collection « Projet de session » et à générer la liste de références en format APA.
+
+**Claude (IA générative)** a servi d'assistant pour corriger mes textes et m'aider à coder en R Markdown, notamment pour régler les erreurs de compilation et écrire le code d'analyse.
+
+## 2. Collecte de données
+
+### Outil choisi : World Development Indicators (Banque mondiale)
+
+Les *World Development Indicators* (WDI) sont une base de données ouverte et gratuite de la Banque mondiale qui regroupe plus de 1 400 indicateurs pour plus de 200 pays. Elle a été choisie parce qu'elle contient les deux variables nécessaires pour tester l'hypothèse, mesurées de façon comparable pour tous les pays.
+
+### Procédure de collecte
+
+Plutôt que de télécharger manuellement un fichier Excel, les données ont été obtenues directement dans R avec le package `WDI`, qui interroge l'interface (API) de la Banque mondiale. Deux indicateurs ont été retenus pour l'année 2022 :
+
+- `SL.TLF.CACT.FE.ZS` : taux d'activité des femmes, soit le pourcentage des femmes de 15 ans et plus qui travaillent ou cherchent un emploi;
+- `NE.TRD.GNFS.ZS` : commerce international, soit la somme des exportations et des importations en pourcentage du PIB.
+
+Les regroupements régionaux (par exemple « Monde » ou « Afrique subsaharienne ») ont été retirés, de même que les pays sans données pour l'un des deux indicateurs.
+
+```{r collecte}
+library(WDI)
+
+donnees <- WDI(
+  country   = "all",
+  indicator = c(femmes_actives = "SL.TLF.CACT.FE.ZS",
+                commerce       = "NE.TRD.GNFS.ZS"),
+  start = 2022, end = 2022,
+  extra = TRUE
+)
+
+# Garder seulement les pays (pas les regroupements) avec des données complètes
+donnees <- subset(donnees,
+                  region != "Aggregates" &
+                  !is.na(femmes_actives) &
+                  !is.na(commerce))
+
+nrow(donnees)
+```
+
+Au total, **`r nrow(donnees)` pays** ont été retenus pour l'analyse.
+
+## 3. Analyse et visualisation des données
+
+### Outil utilisé : R et ggplot2
+
+L'analyse a été réalisée dans R, un logiciel libre d'analyse statistique, avec le package `ggplot2` pour le graphique. Comme le commerce en % du PIB varie énormément d'un pays à l'autre (de moins de 30 % à plus de 300 %), une échelle logarithmique a été utilisée pour cette variable. Une droite de régression a été ajoutée au nuage de points et un test de corrélation de Pearson a été calculé.
+
+```{r graphique, fig.width=8, fig.height=5}
+library(ggplot2)
+
+ggplot(donnees, aes(x = commerce, y = femmes_actives)) +
+  geom_point(alpha = 0.6, colour = "steelblue") +
+  geom_smooth(method = "lm", colour = "darkred") +
+  scale_x_log10() +
+  labs(x = "Commerce international (% du PIB, échelle logarithmique)",
+       y = "Taux d'activité des femmes (%)",
+       title = "Ouverture commerciale et participation des femmes au travail (2022)",
+       caption = "Source : Banque mondiale, World Development Indicators") +
+  theme_minimal()
+```
+
+```{r correlation}
+test <- cor.test(log(donnees$commerce), donnees$femmes_actives)
+test
+```
+
+### Résultats
+
+Le coefficient de corrélation entre l'ouverture commerciale et le taux d'activité des femmes est de **r = `r round(test$estimate, 2)`** (p = `r round(test$p.value, 3)`). La relation est donc légèrement positive, mais très faible : les points sont fortement dispersés autour de la droite, et la corrélation n'est pas statistiquement significative au seuil habituel de 5 %.
+
+**L'hypothèse H1 n'est donc pas appuyée par ces données.** À l'échelle mondiale, connaître le degré d'ouverture commerciale d'un pays ne permet presque pas de prévoir la participation de ses femmes au marché du travail.
+
+Ce résultat est cohérent avec les études qui nuancent l'effet du commerce (Li et al., 2019) et montre les limites d'une comparaison simple entre pays. Plusieurs autres facteurs, comme le niveau de revenu, les normes culturelles et religieuses, les politiques familiales ou la structure de l'économie, influencent probablement davantage le travail des femmes. Une corrélation ne prouve pas non plus une relation de cause à effet. Une analyse plus poussée devrait suivre les pays dans le temps et tenir compte de ces facteurs, comme le font les études recensées.
+
+## 4. Discussion : le choix des outils
+
+**Accessibilité.** Tous les outils utilisés sont gratuits : Google Scholar, Zotero, R, RStudio et les données de la Banque mondiale. Cela me permet de reproduire ce projet sans abonnement ni licence, contrairement à des outils comme Factiva ou SPSS.
+
+**Communauté d'utilisateurs.** R et Zotero sont soutenus par de vastes communautés qui produisent de la documentation, des tutoriels et des forums d'entraide. Le package `WDI` lui-même est un projet libre, développé par la communauté.
+
+**Popularité dans le domaine.** Les données de la Banque mondiale sont une référence en économie internationale et sont utilisées dans une grande partie des études recensées. R est l'un des logiciels les plus utilisés en sciences sociales pour l'analyse quantitative.
+
+**Compatibilité.** Les outils fonctionnent bien ensemble : Zotero exporte les références dans des formats lus par R Markdown, le package `WDI` importe les données directement dans R, et R Markdown produit une page HTML publiée sur GitHub Pages.
+
+**Transparence et réplicabilité.** C'est le critère qui a le plus guidé mes choix. Le code présenté dans cette page télécharge les données, les nettoie et produit les résultats; n'importe qui peut donc refaire exactement la même analyse. Aucune étape n'est cachée dans un fichier Excel modifié à la main.
+
+**Adaptabilité et flexibilité.** Il suffirait de changer une ligne de code pour analyser une autre année, un autre indicateur (par exemple les exportations seulement, comme le suggèrent Li et al., 2019) ou une région précise.
+
+**Usage de l'intelligence artificielle.** J'ai utilisé l'IA générative pour corriger mes textes et m'aider à coder, par exemple pour comprendre et régler les erreurs lors de la compilation du document. Elle a rendu l'apprentissage de R plus accessible, mais comme elle peut se tromper, j'ai vérifié que le code fonctionnait et que les résultats étaient cohérents.
+
+En somme, mes choix ont été guidés par les valeurs de la science ouverte : des outils gratuits, des données publiques et une démarche transparente que d'autres peuvent vérifier.
+
+## Références
+
+Akhtar, R., Masud, M. M., Jafrin, N. et Shahabudin, S. M. (2023). Economic growth, gender inequality, openness of trade, and female labour force participation: A nonlinear ARDL approach. *Economic Change and Restructuring, 56*(3), 1725–1752. https://doi.org/10.1007/s10644-023-09488-7
+
+Banque mondiale. (2024). *World Development Indicators* [base de données]. https://databank.worldbank.org/source/world-development-indicators
+
+Banque mondiale et Organisation mondiale du commerce. (2020). *Women and trade: The role of trade in promoting gender equality*. Banque mondiale. http://hdl.handle.net/10986/34140
+
+Hyder, A. et Behrman, J. R. (2012). International trade openness and gender gaps in Pakistani labor force participation rates over 57 years. *Journal of the Asia Pacific Economy, 17*(3), 367–382.
+
+Li, Z.-Z., Su, C.-W., Tao, R. et Hao, L.-N. (2019). Enhance or depress? The effect of trade on active females in the labour market. *Economic Research-Ekonomska Istraživanja, 32*(1), 2680–2698. https://doi.org/10.1080/1331677X.2019.1653785
