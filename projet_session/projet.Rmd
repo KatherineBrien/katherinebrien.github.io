@@ -58,15 +58,17 @@ h4.date {
   color: #666;
   margin-bottom: 20px;
 }
+table {
+  margin: auto;
+}
 ```
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 ```
 
 ![Cycle de recherche hypothético-déductif et outils numériques](../images/cycle_recherche_outils_2026.png){width=45%}
 
-Ce projet suit les étapes du cycle de recherche hypothético-déductif : formuler une question et une hypothèse à partir de la littérature, collecter des données, les analyser, puis discuter des résultats et des outils utilisés à chaque étape.
 
 ## 1. Question de recherche et hypothèse
 
@@ -80,15 +82,25 @@ Le lien entre commerce international et emploi des femmes fait l'objet d'un déb
 
 Certaines études de cas nationales vont dans le même sens. À partir des recensements pakistanais depuis 1951, Hyder et Behrman (2012) observent que l'ouverture commerciale réduit l'écart entre les taux d'activité des hommes et des femmes, surtout dans l'agriculture et les activités primaires. En Malaisie, Akhtar et ses collègues (2023) montrent que l'ouverture commerciale, la participation des femmes au travail et la croissance économique sont liées sur une période de 40 ans.
 
-D'autres travaux nuancent ce portrait. En étudiant des pays asiatiques, Li, Su, Tao et Hao (2019) trouvent une relation non linéaire : la participation des femmes augmente avec l'ouverture commerciale jusqu'à un certain seuil, puis diminue au-delà. Selon eux, les exportations et les importations n'ont pas le même effet, la dépendance aux importations nuisant à la participation des femmes.
+Plusieurs études suggèrent que ce sont surtout les **exportations** qui profitent aux femmes. Au Mexique, Juhn, Ujhelyi et Villegas-Sanchez (2014) montrent qu'avec les baisses de tarifs liées à l'ALENA, de nouvelles entreprises se sont mises à exporter et ont modernisé leurs équipements. Comme le travail exigeait moins de force physique, ces entreprises ont remplacé des ouvriers par des ouvrières; l'effet s'observe toutefois dans les emplois manuels, et non dans les emplois de bureau.
 
-### Hypothèse
+D'autres travaux nuancent ce portrait. En étudiant des pays asiatiques, Li, Su, Tao et Hao (2019) trouvent une relation non linéaire : la participation des femmes augmente avec l'ouverture commerciale jusqu'à un certain seuil, puis diminue au-delà. Selon eux, les exportations et les importations n'ont pas le même effet, la dépendance aux importations nuisant à la participation des femmes. Au Brésil, Gaddis et Pieters (2017) observent que la libéralisation commerciale des années 1990 a réduit l'écart entre hommes et femmes, mais pas parce que les femmes travaillaient davantage : la participation a baissé pour les deux sexes, et plus fortement chez les hommes. Une diminution de l'écart ne signifie donc pas forcément un gain pour les femmes.
 
-Puisque la majorité des travaux recensés rapportent un effet favorable, au moins jusqu'à un certain niveau d'ouverture, l'hypothèse suivante est formulée :
+Enfin, le commerce n'est pas le seul facteur en jeu. Goldin (1995) a montré que la participation des femmes au marché du travail suit une courbe en U selon le niveau de développement : elle est élevée dans les pays pauvres et agricoles, baisse pendant l'industrialisation, puis remonte dans les pays riches, avec la scolarisation des femmes et l'essor des emplois de bureau. Comme l'ouverture commerciale varie aussi selon le niveau de revenu, il faut tenir compte de ce facteur pour ne pas attribuer au commerce un effet qui viendrait en réalité du développement.
+
+### Hypothèses
+
+Puisque la majorité des travaux recensés rapportent un effet favorable, au moins jusqu'à un certain niveau d'ouverture, l'hypothèse principale suivante est formulée :
 
 > **H1 :** Plus un pays est ouvert au commerce international (commerce en % du PIB), plus son taux de participation des femmes au marché du travail est élevé.
 
-Compte tenu des résultats de Li et al. (2019), on peut toutefois s'attendre à ce que cette relation soit modeste lorsqu'on compare un grand nombre de pays très différents.
+Deux hypothèses secondaires découlent des études qui nuancent cet effet :
+
+> **H2 :** La relation est plus forte pour les exportations que pour les importations (Juhn et al., 2014; Li et al., 2019).
+
+> **H3 :** La relation entre l'ouverture commerciale et la participation des femmes s'affaiblit lorsqu'on tient compte du niveau de revenu des pays (Goldin, 1995).
+
+Compte tenu des résultats de Li et al. (2019), on peut toutefois s'attendre à ce que ces relations soient modestes lorsqu'on compare un grand nombre de pays très différents.
 
 ### Outils utilisés pour cette étape
 
@@ -102,24 +114,30 @@ Compte tenu des résultats de Li et al. (2019), on peut toutefois s'attendre à 
 
 ### Outil choisi : World Development Indicators (Banque mondiale)
 
-Les *World Development Indicators* (WDI) sont une base de données ouverte et gratuite de la Banque mondiale qui regroupe plus de 1 400 indicateurs pour plus de 200 pays. Elle a été choisie parce qu'elle contient les deux variables nécessaires pour tester l'hypothèse, mesurées de façon comparable pour tous les pays.
+Les *World Development Indicators* (WDI) sont une base de données ouverte et gratuite de la Banque mondiale qui regroupe plus de 1 400 indicateurs pour plus de 200 pays. Elle a été choisie parce qu'elle contient toutes les variables nécessaires pour tester les hypothèses, mesurées de façon comparable pour tous les pays.
 
 ### Procédure de collecte
 
-Plutôt que de télécharger manuellement un fichier Excel, les données ont été obtenues directement dans R avec le package `WDI`, qui interroge l'interface (API) de la Banque mondiale. Deux indicateurs ont été retenus pour l'année 2022 :
+Plutôt que de télécharger manuellement un fichier Excel, les données ont été obtenues directement dans R avec le package `WDI`, qui interroge l'interface (API) de la Banque mondiale. Cinq indicateurs ont été retenus pour l'année 2022 :
 
 - `SL.TLF.CACT.FE.ZS` : taux d'activité des femmes, soit le pourcentage des femmes de 15 ans et plus qui travaillent ou cherchent un emploi;
-- `NE.TRD.GNFS.ZS` : commerce international, soit la somme des exportations et des importations en pourcentage du PIB.
+- `NE.TRD.GNFS.ZS` : commerce international, soit la somme des exportations et des importations en pourcentage du PIB;
+- `NE.EXP.GNFS.ZS` : exportations en pourcentage du PIB;
+- `NE.IMP.GNFS.ZS` : importations en pourcentage du PIB;
+- `NY.GDP.PCAP.KD` : PIB par habitant (en dollars américains constants de 2015), qui mesure le niveau de revenu.
 
-Les regroupements régionaux (par exemple « Monde » ou « Afrique subsaharienne ») ont été retirés, de même que les pays sans données pour l'un des deux indicateurs.
+Les regroupements régionaux (par exemple « Monde » ou « Afrique subsaharienne ») ont été retirés, de même que les pays sans données pour le taux d'activité des femmes ou le commerce.
 
-```{r collecte}
+```{r collecte, include=FALSE}
 library(WDI)
 
 donnees <- WDI(
   country   = "all",
   indicator = c(femmes_actives = "SL.TLF.CACT.FE.ZS",
-                commerce       = "NE.TRD.GNFS.ZS"),
+                commerce       = "NE.TRD.GNFS.ZS",
+                exportations   = "NE.EXP.GNFS.ZS",
+                importations   = "NE.IMP.GNFS.ZS",
+                pib_hab        = "NY.GDP.PCAP.KD"),
   start = 2022, end = 2022,
   extra = TRUE
 )
@@ -130,7 +148,11 @@ donnees <- subset(donnees,
                   !is.na(femmes_actives) &
                   !is.na(commerce))
 
-nrow(donnees)
+# Petite fonction pour afficher les valeurs p dans le texte
+format_p <- function(p) {
+  if (p < 0.001) "< 0,001" else paste("=", format(round(p, 3), decimal.mark = ","))
+}
+format_n <- function(x, d = 2) format(round(x, d), decimal.mark = ",")
 ```
 
 Au total, **`r nrow(donnees)` pays** ont été retenus pour l'analyse.
@@ -139,7 +161,9 @@ Au total, **`r nrow(donnees)` pays** ont été retenus pour l'analyse.
 
 ### Outil utilisé : R et ggplot2
 
-L'analyse a été réalisée dans R, un logiciel libre d'analyse statistique, avec le package `ggplot2` pour le graphique. Comme le commerce en % du PIB varie énormément d'un pays à l'autre (de moins de 30 % à plus de 300 %), une échelle logarithmique a été utilisée pour cette variable. Une droite de régression a été ajoutée au nuage de points et un test de corrélation de Pearson a été calculé.
+L'analyse a été réalisée dans R, un logiciel libre d'analyse statistique, avec le package `ggplot2` pour les graphiques. Comme le commerce en % du PIB varie énormément d'un pays à l'autre (de moins de 30 % à plus de 300 %), une échelle logarithmique a été utilisée pour cette variable, ainsi que pour le PIB par habitant. Quatre analyses ont été réalisées : une corrélation de Pearson pour la relation générale (H1), une comparaison des exportations et des importations (H2), une régression multiple qui tient compte du niveau de revenu (H3), puis une comparaison par région.
+
+### 3.1 Relation générale (H1)
 
 ```{r graphique, fig.width=8, fig.height=5}
 library(ggplot2)
@@ -155,18 +179,121 @@ ggplot(donnees, aes(x = commerce, y = femmes_actives)) +
   theme_minimal()
 ```
 
-```{r correlation}
+```{r correlation, include=FALSE}
 test <- cor.test(log(donnees$commerce), donnees$femmes_actives)
-test
+
+# Test d'une relation non linéaire (Li et al., 2019) : ajout d'un terme au carré
+donnees$log_commerce <- log(donnees$commerce)
+modele_carre <- lm(femmes_actives ~ log_commerce + I(log_commerce^2), data = donnees)
+p_carre <- summary(modele_carre)$coefficients[3, 4]
 ```
 
-### Résultats
+Le coefficient de corrélation entre l'ouverture commerciale et le taux d'activité des femmes est de **r = `r format_n(test$estimate)`** (p `r format_p(test$p.value)`). La relation est donc légèrement positive, mais très faible : les points sont fortement dispersés autour de la droite, et la corrélation n'est pas statistiquement significative au seuil habituel de 5 %.
 
-Le coefficient de corrélation entre l'ouverture commerciale et le taux d'activité des femmes est de **r = `r round(test$estimate, 2)`** (p = `r round(test$p.value, 3)`). La relation est donc légèrement positive, mais très faible : les points sont fortement dispersés autour de la droite, et la corrélation n'est pas statistiquement significative au seuil habituel de 5 %.
+Pour vérifier la relation non linéaire décrite par Li et al. (2019), un terme au carré a aussi été ajouté au modèle. Ce terme n'est pas significatif (p `r format_p(p_carre)`) : les données ne permettent pas de confirmer l'existence d'un seuil au-delà duquel la participation des femmes diminuerait.
 
-**L'hypothèse H1 n'est donc pas appuyée par ces données.** À l'échelle mondiale, connaître le degré d'ouverture commerciale d'un pays ne permet presque pas de prévoir la participation de ses femmes au marché du travail.
+**L'hypothèse H1 n'est donc pas appuyée par ces données.**
 
-Ce résultat est cohérent avec les études qui nuancent l'effet du commerce (Li et al., 2019) et montre les limites d'une comparaison simple entre pays. Plusieurs autres facteurs, comme le niveau de revenu, les normes culturelles et religieuses, les politiques familiales ou la structure de l'économie, influencent probablement davantage le travail des femmes. Une corrélation ne prouve pas non plus une relation de cause à effet. Une analyse plus poussée devrait suivre les pays dans le temps et tenir compte de ces facteurs, comme le font les études recensées.
+### 3.2 Exportations et importations (H2)
+
+```{r exp-imp, fig.width=9, fig.height=4.5}
+exp_imp <- subset(donnees, !is.na(exportations) & !is.na(importations))
+
+test_exp <- cor.test(log(exp_imp$exportations), exp_imp$femmes_actives)
+test_imp <- cor.test(log(exp_imp$importations), exp_imp$femmes_actives)
+
+# Mettre les deux variables dans un même tableau pour le graphique
+long <- rbind(
+  data.frame(type = "Exportations", valeur = exp_imp$exportations,
+             femmes_actives = exp_imp$femmes_actives),
+  data.frame(type = "Importations", valeur = exp_imp$importations,
+             femmes_actives = exp_imp$femmes_actives)
+)
+
+ggplot(long, aes(x = valeur, y = femmes_actives)) +
+  geom_point(alpha = 0.5, colour = "steelblue") +
+  geom_smooth(method = "lm", colour = "darkred") +
+  scale_x_log10() +
+  facet_wrap(~ type) +
+  labs(x = "% du PIB (échelle logarithmique)",
+       y = "Taux d'activité des femmes (%)",
+       title = "Exportations, importations et participation des femmes (2022)",
+       caption = "Source : Banque mondiale, World Development Indicators") +
+  theme_minimal()
+```
+
+Lorsqu'on sépare les deux composantes du commerce, une différence apparaît. La corrélation avec les **exportations** est de **r = `r format_n(test_exp$estimate)`** (p `r format_p(test_exp$p.value)`), alors que celle avec les **importations** est de **r = `r format_n(test_imp$estimate)`** (p `r format_p(test_imp$p.value)`). La relation avec les exportations reste faible, mais elle est significative au seuil de 5 %, contrairement à celle avec les importations.
+
+**L'hypothèse H2 est donc appuyée.** Ce résultat concorde avec Juhn et al. (2014), selon qui ce sont les entreprises exportatrices qui embauchent davantage de femmes, et avec Li et al. (2019), qui distinguent l'effet des exportations de celui des importations. Il explique aussi en partie pourquoi la mesure globale du commerce donne un résultat si faible : en additionnant exportations et importations, on mélange deux relations différentes.
+
+### 3.3 Contrôle du niveau de revenu (H3)
+
+```{r revenu, include=FALSE}
+revenu <- subset(donnees, !is.na(pib_hab))
+revenu$log_pib <- log(revenu$pib_hab)
+
+# Modèle simple, puis modèle qui tient compte du revenu (forme en U de Goldin, 1995)
+modele_simple <- lm(femmes_actives ~ log_commerce, data = revenu)
+modele_revenu <- lm(femmes_actives ~ log_commerce + log_pib + I(log_pib^2), data = revenu)
+
+coef_simple  <- summary(modele_simple)$coefficients[2, ]
+coef_revenu  <- summary(modele_revenu)$coefficients
+p_commerce   <- coef_revenu[2, 4]
+p_pib_carre  <- coef_revenu[4, 4]
+```
+
+```{r graph-revenu, fig.width=8, fig.height=5}
+ggplot(revenu, aes(x = pib_hab, y = femmes_actives)) +
+  geom_point(alpha = 0.6, colour = "steelblue") +
+  geom_smooth(method = "lm", formula = y ~ x + I(x^2), colour = "darkred") +
+  scale_x_log10(labels = scales::label_number(big.mark = " ")) +
+  labs(x = "PIB par habitant ($ US constants de 2015, échelle logarithmique)",
+       y = "Taux d'activité des femmes (%)",
+       title = "Niveau de revenu et participation des femmes au travail (2022)",
+       caption = "Source : Banque mondiale, World Development Indicators") +
+  theme_minimal()
+```
+
+Ce graphique reproduit la courbe en U décrite par Goldin (1995) : la participation des femmes est plus élevée dans les pays les plus pauvres et les plus riches, et plus faible chez les pays à revenu intermédiaire. Dans la régression multiple, le terme au carré du PIB par habitant est significatif (p `r format_p(p_pib_carre)`), ce qui confirme cette forme en U.
+
+Une fois le revenu pris en compte, le coefficient de l'ouverture commerciale passe de `r format_n(coef_simple[1])` à `r format_n(coef_revenu[2, 1])` et demeure non significatif (p `r format_p(p_commerce)`). Le niveau de développement explique donc beaucoup mieux la participation des femmes que l'ouverture commerciale. **L'hypothèse H3 est appuyée** : la relation, déjà faible, s'affaiblit encore lorsqu'on tient compte du revenu.
+
+### 3.4 Comparaison par région
+
+```{r regions}
+# Traduire le nom des régions de la Banque mondiale
+traduire_region <- function(x) {
+  ifelse(grepl("East Asia", x), "Asie de l'Est et Pacifique",
+  ifelse(grepl("Europe", x), "Europe et Asie centrale",
+  ifelse(grepl("Latin", x), "Amérique latine et Caraïbes",
+  ifelse(grepl("Middle East", x), "Moyen-Orient et Afrique du Nord",
+  ifelse(grepl("North America", x), "Amérique du Nord",
+  ifelse(grepl("South Asia", x), "Asie du Sud",
+  ifelse(grepl("Sub-Saharan", x), "Afrique subsaharienne", x)))))))
+}
+donnees$region_fr <- traduire_region(trimws(donnees$region))
+
+tableau <- do.call(rbind, lapply(split(donnees, donnees$region_fr), function(d) {
+  r <- if (nrow(d) >= 5) cor(log(d$commerce), d$femmes_actives) else NA
+  data.frame(Région = d$region_fr[1],
+             Pays = nrow(d),
+             `Taux d'activité moyen des femmes (%)` = round(mean(d$femmes_actives), 1),
+             `Corrélation avec le commerce (r)` = round(r, 2),
+             check.names = FALSE)
+}))
+tableau <- tableau[order(-tableau$`Taux d'activité moyen des femmes (%)`), ]
+
+knitr::kable(tableau, row.names = FALSE, align = "lccc",
+             caption = "Participation des femmes et ouverture commerciale par région (2022). La corrélation n'est pas calculée pour les régions de moins de cinq pays.")
+```
+
+Les écarts entre les régions sont beaucoup plus marqués que l'effet du commerce. Le Moyen-Orient et l'Afrique du Nord se distinguent par un taux d'activité des femmes nettement plus bas que celui des autres régions, peu importe le degré d'ouverture commerciale. À l'intérieur de chaque région, les corrélations avec le commerce varient et restent faibles ou modérées. Cela suggère que des facteurs régionaux, comme les normes culturelles, la structure de l'économie ou les politiques publiques, pèsent davantage que le commerce.
+
+### Synthèse des résultats
+
+À l'échelle mondiale, connaître le degré d'ouverture commerciale d'un pays ne permet presque pas de prévoir la participation de ses femmes au marché du travail. Les analyses supplémentaires précisent toutefois ce portrait : les exportations sont faiblement mais significativement liées à la participation des femmes, contrairement aux importations, et le niveau de revenu ainsi que la région expliquent beaucoup mieux les écarts entre les pays.
+
+Ces résultats sont cohérents avec les études qui nuancent l'effet du commerce (Gaddis et Pieters, 2017; Li et al., 2019) et montrent les limites d'une comparaison simple entre pays. Une corrélation ne prouve pas non plus une relation de cause à effet : il est possible, par exemple, que les pays où les femmes travaillent davantage développent plus facilement des industries d'exportation, plutôt que l'inverse. Une analyse plus poussée devrait suivre les pays dans le temps, comme le font les études recensées.
 
 ## 4. Discussion : le choix des outils
 
@@ -178,9 +305,9 @@ Ce résultat est cohérent avec les études qui nuancent l'effet du commerce (Li
 
 **Compatibilité.** Les outils fonctionnent bien ensemble : Zotero exporte les références dans des formats lus par R Markdown, le package `WDI` importe les données directement dans R, et R Markdown produit une page HTML publiée sur GitHub Pages.
 
-**Transparence et réplicabilité.** C'est le critère qui a le plus guidé mes choix. Le code présenté dans cette page télécharge les données, les nettoie et produit les résultats; n'importe qui peut donc refaire exactement la même analyse. Aucune étape n'est cachée dans un fichier Excel modifié à la main.
+**Transparence et réplicabilité.** C'est le critère qui a le plus guidé mes choix. Le code source de cette page, disponible sur GitHub, télécharge les données, les nettoie et produit tous les résultats; n'importe qui peut donc refaire exactement la même analyse. Aucune étape n'est cachée dans un fichier Excel modifié à la main.
 
-**Adaptabilité et flexibilité.** Il suffirait de changer une ligne de code pour analyser une autre année, un autre indicateur (par exemple les exportations seulement, comme le suggèrent Li et al., 2019) ou une région précise.
+**Adaptabilité et flexibilité.** L'ajout des analyses sur les exportations, les importations et le revenu l'a bien montré : il a suffi d'ajouter quelques indicateurs au code de collecte pour approfondir la recherche. De la même façon, il suffirait de changer une ligne pour analyser une autre année ou une région précise.
 
 **Usage de l'intelligence artificielle.** J'ai utilisé l'IA générative pour corriger mes textes et m'aider à coder, par exemple pour comprendre et régler les erreurs lors de la compilation du document. Elle a rendu l'apprentissage de R plus accessible, mais comme elle peut se tromper, j'ai vérifié que le code fonctionnait et que les résultats étaient cohérents.
 
@@ -194,6 +321,12 @@ Banque mondiale. (2024). *World Development Indicators* [base de données]. http
 
 Banque mondiale et Organisation mondiale du commerce. (2020). *Women and trade: The role of trade in promoting gender equality*. Banque mondiale. http://hdl.handle.net/10986/34140
 
+Gaddis, I. et Pieters, J. (2017). The gendered labor market impacts of trade liberalization: Evidence from Brazil. *Journal of Human Resources, 52*(2), 457–490. https://doi.org/10.3368/jhr.52.2.1014-6690R1
+
+Goldin, C. (1995). The U-shaped female labor force function in economic development and economic history. Dans T. P. Schultz (dir.), *Investment in women's human capital and economic development* (p. 61–90). University of Chicago Press.
+
 Hyder, A. et Behrman, J. R. (2012). International trade openness and gender gaps in Pakistani labor force participation rates over 57 years. *Journal of the Asia Pacific Economy, 17*(3), 367–382.
+
+Juhn, C., Ujhelyi, G. et Villegas-Sanchez, C. (2014). Men, women, and machines: How trade impacts gender inequality. *Journal of Development Economics, 106*, 179–193. https://doi.org/10.1016/j.jdeveco.2013.09.009
 
 Li, Z.-Z., Su, C.-W., Tao, R. et Hao, L.-N. (2019). Enhance or depress? The effect of trade on active females in the labour market. *Economic Research-Ekonomska Istraživanja, 32*(1), 2680–2698. https://doi.org/10.1080/1331677X.2019.1653785
